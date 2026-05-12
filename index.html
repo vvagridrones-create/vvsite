@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VVDrones – Precision Agriculture & Smart Drone Solutions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --earth: #1a1208;
+    --soil: #2d1f0a;
+    --bark: #3d2b0f;
+    --harvest: #c8860a;
+    --wheat: #e8b84b;
+    --sun: #f5d176;
+    --leaf: #2d5a27;
+    --sprout: #4a8c3f;
+    --moss: #6aab5e;
+    --sky: #c8e6d9;
+    --mist: #f0f7f0;
+    --cream: #fdf8ef;
+    --white: #ffffff;
+    --drone-blue: #1a3a5c;
+    --drone-accent: #00d4ff;
+    --text-dark: #1a1208;
+    --text-mid: #4a3728;
+    --text-light: #7a6550;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ─── LOADER ─────────────────────────────── */
+  #loader {
+    position: fixed; inset: 0;
+    background: var(--earth);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: opacity 1s ease, visibility 1s ease;
+    overflow: hidden;
+  }
+  #loader::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=80') center/cover;
+    opacity: 0.15;
+  }
+  #loader.hidden { opacity: 0; visibility: hidden; }
+
+  .loader-circle {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    border: 2px solid rgba(232,184,75,0.3);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    animation: spinSlow 8s linear infinite;
+  }
+  .loader-circle::before {
+    content: '';
+    position: absolute; inset: -12px;
+    border-radius: 50%;
+    border: 1px dashed rgba(232,184,75,0.2);
+    animation: spinSlow 16s linear infinite reverse;
+  }
+  @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+  .loader-drone-inner { animation: loaderFloat 2s ease-in-out infinite; }
+  @keyframes loaderFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .loader-text {
+    margin-top: 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--white);
+    letter-spacing: 3px;
+    position: relative; z-index: 1;
+  }
+  .loader-text em { color: var(--wheat); font-style: normal; }
+  .loader-sub {
+    font-family: 'DM Sans', sans-serif;
+    color: rgba(232,184,75,0.6);
+    font-size: 0.8rem;
+    letter-spacing: 4px;
+    margin-top: 8px;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  .loader-seeds {
+    display: flex; gap: 8px; margin-top: 36px;
+    position: relative; z-index: 1;
+  }
+  .seed {
+    width: 8px; height: 8px;
+    background: var(--wheat);
+    border-radius: 50%;
+    animation: seedPulse 1.4s ease-in-out infinite;
+  }
+  .seed:nth-child(2) { animation-delay: 0.2s; }
+  .seed:nth-child(3) { animation-delay: 0.4s; }
+  .seed:nth-child(4) { animation-delay: 0.6s; }
+  @keyframes seedPulse {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ─── NAV ──────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 0 5%;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 72px;
+    transition: all 0.4s;
+    background: transparent;
+  }
+  nav.scrolled {
+    background: rgba(26,18,8,0.95);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 2px 30px rgba(0,0,0,0.4);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 900;
+    color: var(--white);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .nav-logo-badge {
+    background: linear-gradient(135deg, var(--harvest), var(--wheat));
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .nav-logo em { color: var(--wheat); font-style: normal; }
+
+  .nav-links {
+    display: flex; gap: 4px; list-style: none;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    padding: 8px 18px;
+    color: rgba(255,255,255,0.8);
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--wheat);
+    background: rgba(232,184,75,0.1);
+  }
+  .nav-cta {
+    background: linear-gradient(135deg, var(--harvest), var(--wheat)) !important;
+    color: var(--earth) !important;
+    font-weight: 700 !important;
+    border-radius: 50px !important;
+    box-shadow: 0 4px 20px rgba(200,134,10,0.4) !important;
+    padding: 9px 22px !important;
+  }
+  .nav-cta:hover { transform: translateY(-2px) !important; box-shadow: 0 8px 30px rgba(200,134,10,0.5) !important; }
+
+  /* ─── PAGES ─────────────────────────────────── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ─── HERO ───────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    position: relative;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1800&q=85') center/cover no-repeat;
+    transform: scale(1.05);
+    transition: transform 8s ease;
+  }
+  .hero-bg.loaded { transform: scale(1); }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(
+      120deg,
+      rgba(26,18,8,0.88) 0%,
+      rgba(26,18,8,0.7) 50%,
+      rgba(26,18,8,0.3) 100%
+    );
+  }
+  .hero-grain {
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    max-width: 1200px; margin: 0 auto;
+    padding: 0 5%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    width: 100%;
+    padding-top: 72px;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: rgba(232,184,75,0.12);
+    border: 1px solid rgba(232,184,75,0.35);
+    border-radius: 4px;
+    padding: 7px 16px;
+    color: var(--wheat);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .eyebrow-dot {
+    width: 6px; height: 6px;
+    background: var(--wheat);
+    border-radius: 50%;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 24px;
+  }
+  .hero h1 .accent { color: var(--wheat); }
+  .hero h1 .block { display: block; }
+
+  .hero-desc {
+    color: rgba(255,255,255,0.72);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    margin-bottom: 44px;
+    font-weight: 300;
+    max-width: 480px;
+  }
+
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 60px; }
+  .btn-harvest {
+    background: linear-gradient(135deg, var(--harvest), var(--wheat));
+    color: var(--earth);
+    border: none;
+    padding: 15px 36px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+    box-shadow: 0 6px 30px rgba(200,134,10,0.4);
+  }
+  .btn-harvest:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(200,134,10,0.5); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--white);
+    border: 1.5px solid rgba(255,255,255,0.4);
+    padding: 15px 36px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-ghost:hover { border-color: var(--wheat); color: var(--wheat); transform: translateY(-3px); }
+
+  .hero-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.12);
+    margin-bottom: 36px;
+  }
+
+  .hero-stats { display: flex; gap: 40px; }
+  .hstat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; font-weight: 900;
+    color: var(--wheat);
+    line-height: 1;
+  }
+  .hstat-label {
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 4px;
+  }
+
+  /* Hero visual panel */
+  .hero-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .field-card {
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 420px;
+  }
+  .field-card-title {
+    font-family: 'Space Mono', monospace;
+    color: var(--moss);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .live-dot {
+    width: 6px; height: 6px;
+    background: var(--moss);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+  }
+  .drone-display {
+    display: flex; justify-content: center;
+    padding: 20px 0;
+    animation: cardFloat 4s ease-in-out infinite;
+  }
+  @keyframes cardFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+  .field-stats {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; margin-top: 20px;
+  }
+  .fstat {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 14px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .fstat-val {
+    font-family: 'Space Mono', monospace;
+    color: var(--wheat);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .fstat-key { font-size: 0.72rem; color: rgba(255,255,255,0.45); margin-top: 3px; }
+  .spray-bar-wrap {
+    margin-top: 16px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 4px;
+    overflow: hidden;
+    height: 4px;
+  }
+  .spray-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sprout), var(--moss));
+    width: 78%;
+    border-radius: 4px;
+    animation: barPulse 3s ease-in-out infinite;
+  }
+  @keyframes barPulse {
+    0%,100% { opacity: 0.7; } 50% { opacity: 1; }
+  }
+  .spray-label {
+    display: flex; justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.7rem; color: rgba(255,255,255,0.4);
+  }
+
+  /* scroll arrow */
+  .scroll-cue {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column;
+    align-items: center; gap: 8px;
+    color: rgba(255,255,255,0.35);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: bounce 2.5s ease-in-out infinite;
+    z-index: 2;
+  }
+  @keyframes bounce {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  /* ─── MARQUEE STRIP ─────────────────────────── */
+  .marquee-strip {
+    background: linear-gradient(90deg, var(--leaf), var(--sprout));
+    padding: 14px 0;
+    overflow: hidden;
+  }
+  .marquee-inner {
+    display: flex; gap: 0;
+    animation: marqueeScroll 30s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes marqueeScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 0 36px;
+    color: rgba(255,255,255,0.85);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .marquee-sep { color: rgba(255,255,255,0.3); }
+
+  /* ─── SECTIONS ──────────────────────────────── */
+  .section { padding: 100px 5%; max-width: 1300px; margin: 0 auto; }
+  .section-full { padding: 100px 5%; }
+
+  .sec-tag {
+    display: inline-block;
+    background: rgba(74,140,63,0.1);
+    border: 1px solid rgba(74,140,63,0.25);
+    color: var(--sprout);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+  }
+  .sec-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 3.5vw, 3rem);
+    font-weight: 900;
+    color: var(--earth);
+    line-height: 1.2;
+    margin-bottom: 18px;
+  }
+  .sec-sub {
+    color: var(--text-light);
+    font-size: 1.05rem;
+    line-height: 1.75;
+    max-width: 560px;
+    margin: 0 auto;
+    font-weight: 300;
+  }
+  .sec-head { text-align: center; margin-bottom: 64px; }
+
+  /* ─── SERVICES ──────────────────────────────── */
+  .services-bg {
+    background: linear-gradient(180deg, var(--cream) 0%, var(--mist) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .services-bg::before {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 400px;
+    background: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1400&q=70') center/cover;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px; position: relative; z-index: 1;
+  }
+  .service-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 36px 32px;
+    border: 1px solid rgba(0,0,0,0.06);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+  }
+  .service-card::after {
+    content: '';
+    position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--sprout), var(--harvest));
+    transform: scaleX(0);
+    transition: transform 0.4s;
+    transform-origin: left;
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 24px 60px rgba(74,140,63,0.12), 0 4px 20px rgba(0,0,0,0.08);
+    border-color: transparent;
+  }
+  .service-card:hover::after { transform: scaleX(1); }
+  .service-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, rgba(74,140,63,0.1), rgba(74,140,63,0.2));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin-bottom: 24px;
+    border: 1px solid rgba(74,140,63,0.15);
+  }
+  .service-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem; font-weight: 700;
+    color: var(--earth);
+    margin-bottom: 12px;
+  }
+  .service-card p { color: var(--text-light); font-size: 0.93rem; line-height: 1.75; font-weight: 300; }
+
+  /* ─── FIELD SECTION ─────────────────────────── */
+  .field-section {
+    position: relative;
+    min-height: 600px;
+    display: flex; align-items: center;
+    overflow: hidden;
+  }
+  .field-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1600&q=80') center/cover;
+  }
+  .field-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg,
+      rgba(26,18,8,0.92) 0%,
+      rgba(26,18,8,0.75) 60%,
+      rgba(26,18,8,0.4) 100%
+    );
+  }
+  .field-content {
+    position: relative; z-index: 2;
+    max-width: 1200px; margin: 0 auto;
+    padding: 80px 5%;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    width: 100%;
+  }
+  .field-text .sec-tag { background: rgba(232,184,75,0.15); border-color: rgba(232,184,75,0.3); color: var(--wheat); }
+  .field-text .sec-title { color: var(--white); text-align: left; }
+  .field-feature {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 20px 22px;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 14px;
+    transition: all 0.3s;
+  }
+  .field-feature:hover { background: rgba(255,255,255,0.1); border-color: rgba(232,184,75,0.3); }
+  .ff-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem; font-weight: 700;
+    color: var(--wheat);
+    min-width: 36px;
+    opacity: 0.5;
+  }
+  .field-feature h4 { color: var(--white); font-weight: 600; margin-bottom: 4px; }
+  .field-feature p { color: rgba(255,255,255,0.55); font-size: 0.88rem; line-height: 1.65; font-weight: 300; }
+
+  .field-stats-panel {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 20px;
+    padding: 36px;
+  }
+  .fpanel-title {
+    font-family: 'Space Mono', monospace;
+    color: var(--wheat);
+    font-size: 0.7rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    opacity: 0.7;
+  }
+  .fpanel-stat {
+    display: flex; justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .fpanel-stat:last-child { border-bottom: none; }
+  .fpanel-stat-label { color: rgba(255,255,255,0.5); font-size: 0.88rem; }
+  .fpanel-stat-val {
+    font-family: 'Playfair Display', serif;
+    color: var(--white);
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .fpanel-stat-val em { color: var(--wheat); font-style: normal; }
+
+  /* ─── CTA BANNER ─────────────────────────────── */
+  .cta-banner {
+    position: relative;
+    overflow: hidden;
+    padding: 100px 5%;
+    text-align: center;
+  }
+  .cta-banner-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600&q=75') center/cover;
+  }
+  .cta-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(45,26,10,0.93), rgba(74,140,63,0.8));
+  }
+  .cta-content { position: relative; z-index: 2; max-width: 700px; margin: 0 auto; }
+  .cta-banner .sec-tag { background: rgba(232,184,75,0.15); border-color: rgba(232,184,75,0.3); color: var(--wheat); }
+  .cta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    color: var(--white);
+    margin: 16px 0 16px;
+    line-height: 1.15;
+  }
+  .cta-sub { color: rgba(255,255,255,0.65); font-size: 1.05rem; line-height: 1.7; margin-bottom: 40px; font-weight: 300; }
+
+  /* ─── PRODUCTS ──────────────────────────────── */
+  .products-hero {
+    position: relative;
+    padding: 120px 5% 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .products-hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1400&q=75') center 60%/cover;
+  }
+  .products-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(26,18,8,0.92) 0%, rgba(26,18,8,0.75) 100%);
+  }
+  .products-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem; font-weight: 900;
+    color: var(--white);
+    margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+  .products-hero p {
+    color: rgba(255,255,255,0.6);
+    max-width: 500px; margin: 0 auto;
+    font-size: 1.05rem; position: relative; z-index: 1;
+    font-weight: 300;
+  }
+
+  .products-filters {
+    display: flex; justify-content: center; gap: 10px;
+    padding: 40px 5% 20px; flex-wrap: wrap;
+    background: var(--cream);
+  }
+  .filter-btn {
+    padding: 10px 24px;
+    border-radius: 4px;
+    border: 1.5px solid rgba(45,26,10,0.15);
+    background: var(--white);
+    color: var(--text-mid);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 0.88rem;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--earth);
+    color: var(--wheat);
+    border-color: var(--earth);
+  }
+
+  .products-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    padding: 0 5% 80px;
+    max-width: 1300px; margin: 0 auto;
+    background: var(--cream);
+  }
+  .product-card {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid rgba(0,0,0,0.07);
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(74,140,63,0.12), 0 4px 20px rgba(0,0,0,0.08);
+    border-color: rgba(74,140,63,0.2);
+  }
+  .product-img {
+    height: 220px;
+    background: linear-gradient(135deg, #f0f7f0, #e8f5e9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4.5rem;
+    position: relative; overflow: hidden;
+  }
+  .product-img::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=400&q=60') center/cover;
+    opacity: 0.08;
+  }
+  .product-badge {
+    position: absolute; top: 14px; right: 14px;
+    background: var(--leaf);
+    color: var(--white);
+    font-size: 0.68rem; font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+  }
+  .product-badge.gold { background: linear-gradient(135deg, var(--harvest), var(--wheat)); color: var(--earth); }
+  .product-info { padding: 24px; }
+  .product-tag {
+    font-size: 0.7rem; font-weight: 700;
+    color: var(--sprout); text-transform: uppercase;
+    letter-spacing: 1.5px; margin-bottom: 8px;
+  }
+  .product-info h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem; font-weight: 700;
+    color: var(--earth); margin-bottom: 8px;
+  }
+  .product-info p { font-size: 0.87rem; color: var(--text-light); line-height: 1.65; margin-bottom: 16px; font-weight: 300; }
+  .product-footer { display: flex; justify-content: space-between; align-items: center; }
+  .product-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem; font-weight: 700;
+    color: var(--earth);
+  }
+  .product-price span { font-size: 0.68rem; color: var(--text-light); font-family: 'DM Sans', sans-serif; font-weight: 400; }
+  .btn-buy {
+    background: var(--earth);
+    color: var(--wheat);
+    border: none;
+    padding: 9px 18px;
+    border-radius: 4px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.84rem;
+    transition: all 0.3s;
+  }
+  .btn-buy:hover { background: var(--harvest); color: var(--earth); transform: scale(1.03); }
+
+  /* ─── COMMUNITY ──────────────────────────────── */
+  .community-hero {
+    position: relative;
+    padding: 120px 5% 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .community-hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1400&q=80') center/cover;
+  }
+  .community-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(26,18,8,0.88), rgba(45,90,39,0.75));
+  }
+  .community-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--white); margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+  .community-hero p {
+    color: rgba(255,255,255,0.65);
+    max-width: 560px; margin: 0 auto;
+    font-size: 1.05rem; position: relative; z-index: 1; font-weight: 300;
+  }
+
+  .community-tabs {
+    display: flex; justify-content: center; gap: 0;
+    padding: 28px 5% 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    background: var(--white);
+  }
+  .comm-tab {
+    padding: 12px 28px;
+    border: none; background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem; font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.25s;
+  }
+  .comm-tab.active { color: var(--sprout); border-bottom-color: var(--sprout); }
+
+  .community-layout {
+    display: grid; grid-template-columns: 320px 1fr;
+    height: calc(100vh - 360px);
+    min-height: 500px;
+    background: var(--mist);
+  }
+
+  .comm-sidebar {
+    border-right: 1px solid rgba(0,0,0,0.08);
+    overflow-y: auto;
+    background: var(--white);
+  }
+  .sidebar-search {
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+    position: sticky; top: 0;
+    background: var(--white);
+    z-index: 2;
+  }
+  .sidebar-search input {
+    width: 100%;
+    padding: 10px 16px;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    background: var(--mist);
+    color: var(--text-dark);
+  }
+  .sidebar-search input:focus { border-color: var(--sprout); }
+
+  .req-list { padding: 12px; }
+  .req-card {
+    padding: 14px 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(0,0,0,0.07);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--white);
+  }
+  .req-card:hover { border-color: var(--sprout); background: var(--mist); }
+  .req-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+  .req-card h4 { font-size: 0.85rem; color: var(--earth); font-weight: 600; line-height: 1.4; }
+  .req-type {
+    font-size: 0.65rem; font-weight: 700; white-space: nowrap;
+    padding: 3px 8px; border-radius: 4px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .req-type.spray { background: rgba(74,140,63,0.12); color: var(--leaf); }
+  .req-type.purchase { background: rgba(200,134,10,0.12); color: var(--harvest); }
+  .req-type.offer { background: rgba(26,58,92,0.12); color: var(--drone-blue); }
+  .req-type.help { background: rgba(0,0,0,0.07); color: var(--text-mid); }
+  .req-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .req-meta span { font-size: 0.75rem; color: var(--text-light); }
+
+  .comm-main { overflow-y: auto; display: flex; flex-direction: column; }
+  .post-area {
+    padding: 24px;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    background: var(--white);
+  }
+  .post-area h3 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--earth); margin-bottom: 16px; }
+
+  .post-form { display: flex; flex-direction: column; gap: 12px; }
+  .post-form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .form-input, .form-select, .form-textarea {
+    padding: 11px 16px;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    color: var(--text-dark);
+    background: var(--white);
+    transition: border-color 0.2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--sprout); }
+  .form-textarea { min-height: 90px; resize: vertical; }
+  .post-btn {
+    background: var(--earth);
+    color: var(--wheat);
+    border: none;
+    padding: 13px 28px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.9rem;
+    align-self: flex-start;
+    transition: all 0.3s;
+  }
+  .post-btn:hover { background: var(--harvest); color: var(--earth); }
+
+  .feed-area { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .feed-post {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 22px;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: box-shadow 0.3s;
+  }
+  .feed-post:hover { box-shadow: 0 6px 25px rgba(0,0,0,0.07); }
+  .post-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .post-author { display: flex; gap: 12px; align-items: center; }
+  .author-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--leaf), var(--sprout));
+    display: flex; align-items: center; justify-content: center;
+    color: var(--white);
+    font-weight: 700; font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .author-name { font-weight: 600; color: var(--earth); font-size: 0.92rem; }
+  .author-role { font-size: 0.78rem; color: var(--text-light); margin-top: 2px; }
+  .post-time { font-size: 0.75rem; color: var(--text-light); white-space: nowrap; }
+  .post-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--earth); font-weight: 700; margin-bottom: 8px; }
+  .post-body { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; margin-bottom: 14px; font-weight: 300; }
+  .post-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .post-tag {
+    font-size: 0.72rem; font-weight: 600;
+    background: rgba(74,140,63,0.08);
+    color: var(--sprout);
+    padding: 4px 10px; border-radius: 4px;
+  }
+  .post-actions { display: flex; gap: 8px; }
+  .action-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; color: var(--text-mid);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .action-btn:hover { border-color: var(--sprout); color: var(--sprout); background: rgba(74,140,63,0.06); }
+  .contact-pilot { border-color: var(--sprout); color: var(--sprout); }
+  .contact-pilot:hover { background: var(--sprout); color: var(--white) !important; }
+
+  /* ─── ABOUT ─────────────────────────────────── */
+  .about-hero {
+    position: relative;
+    padding: 120px 5% 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .about-hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1400&q=80') center 30%/cover;
+  }
+  .about-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(26,18,8,0.9), rgba(26,18,8,0.7));
+  }
+  .about-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--white); margin-bottom: 16px;
+    position: relative; z-index: 1;
+  }
+  .about-hero p {
+    color: rgba(255,255,255,0.6);
+    max-width: 560px; margin: 0 auto;
+    font-size: 1.05rem; position: relative; z-index: 1; font-weight: 300;
+  }
+
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 80px; align-items: center;
+    padding: 100px 5%;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .about-text h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; color: var(--earth); margin-bottom: 24px;
+  }
+  .about-text p {
+    color: var(--text-mid); line-height: 1.85;
+    margin-bottom: 18px; font-weight: 300; font-size: 0.97rem;
+  }
+  .about-img {
+    border-radius: 20px;
+    overflow: hidden;
+    height: 420px;
+    position: relative;
+    background: url('https://images.unsplash.com/photo-1550439062-609e1531270e?w=700&q=80') center/cover;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+  }
+  .about-img::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 50%, rgba(26,18,8,0.4));
+    border-radius: 20px;
+  }
+
+  .team-section {
+    background: var(--mist);
+    padding: 80px 5%;
+  }
+  .team-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 24px; margin-top: 48px;
+    max-width: 1200px; margin: 48px auto 0;
+  }
+  .team-card {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    border: 1px solid rgba(0,0,0,0.07);
+    transition: all 0.35s;
+  }
+  .team-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.08); }
+  .team-avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--leaf), var(--sprout));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; color: var(--white);
+    margin: 0 auto 16px;
+    font-weight: 700;
+  }
+  .team-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--earth); margin-bottom: 4px;
+  }
+  .team-role { font-size: 0.8rem; color: var(--sprout); font-weight: 600; margin-bottom: 10px; }
+  .team-bio { font-size: 0.83rem; color: var(--text-light); line-height: 1.65; font-weight: 300; }
+
+  /* ─── CONTACT ───────────────────────────────── */
+  .contact-page { background: var(--cream); }
+  .contact-hero {
+    position: relative;
+    padding: 120px 5% 70px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .contact-hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=1400&q=75') center/cover;
+    filter: blur(2px) saturate(0.3);
+  }
+  .contact-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(26,18,8,0.92), rgba(26,18,8,0.8));
+  }
+  .contact-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem; font-weight: 900;
+    color: var(--white); position: relative; z-index: 1; margin-bottom: 12px;
+  }
+  .contact-hero p {
+    color: rgba(255,255,255,0.55); position: relative; z-index: 1;
+    font-size: 1.05rem; font-weight: 300;
+  }
+  .contact-wrap {
+    display: grid; grid-template-columns: 1fr 1.5fr;
+    gap: 60px; padding: 80px 5%;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .contact-info h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; color: var(--earth); margin-bottom: 24px;
+  }
+  .contact-item {
+    display: flex; gap: 18px; align-items: flex-start;
+    padding: 20px;
+    background: var(--white);
+    border-radius: 12px;
+    border: 1px solid rgba(0,0,0,0.07);
+    margin-bottom: 14px;
+    transition: all 0.2s;
+  }
+  .contact-item:hover { border-color: var(--sprout); }
+  .contact-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, rgba(74,140,63,0.1), rgba(74,140,63,0.2));
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(74,140,63,0.15);
+  }
+  .contact-item h4 { font-weight: 700; color: var(--earth); margin-bottom: 4px; }
+  .contact-item p { font-size: 0.88rem; color: var(--text-light); line-height: 1.6; font-weight: 300; }
+
+  .contact-form {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid rgba(0,0,0,0.07);
+    box-shadow: 0 8px 40px rgba(0,0,0,0.06);
+  }
+  .contact-form h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; color: var(--earth); margin-bottom: 28px;
+  }
+  .form-group { margin-bottom: 18px; }
+  .form-group label {
+    display: block; font-size: 0.82rem; font-weight: 700;
+    color: var(--text-mid); margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid rgba(0,0,0,0.1);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    outline: none;
+    color: var(--text-dark);
+    background: var(--mist);
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--sprout); background: var(--white); }
+  .form-group textarea { min-height: 120px; resize: vertical; }
+  .submit-btn {
+    background: linear-gradient(135deg, var(--leaf), var(--sprout));
+    color: var(--white);
+    border: none;
+    padding: 15px 36px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s;
+    width: 100%;
+    box-shadow: 0 6px 25px rgba(74,140,63,0.3);
+  }
+  .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(74,140,63,0.4); }
+
+  /* ─── FOOTER ────────────────────────────────── */
+  footer {
+    background: var(--earth);
+    padding: 64px 5% 0;
+    position: relative;
+    overflow: hidden;
+  }
+  footer::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&q=50') center/cover;
+    opacity: 0.04;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    position: relative; z-index: 1;
+  }
+  .footer-brand h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--white); margin-bottom: 14px;
+  }
+  .footer-brand h3 em { color: var(--wheat); font-style: normal; }
+  .footer-brand p {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.88rem; line-height: 1.75;
+    margin-bottom: 24px; font-weight: 300;
+  }
+  .social-links { display: flex; gap: 10px; }
+  .social-btn {
+    width: 38px; height: 38px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .social-btn:hover { background: rgba(232,184,75,0.15); border-color: rgba(232,184,75,0.3); }
+  .footer-col h4 {
+    color: var(--white); font-weight: 700; margin-bottom: 20px;
+    font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 12px; }
+  .footer-col ul li a {
+    color: rgba(255,255,255,0.45);
+    font-size: 0.88rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+    font-weight: 300;
+  }
+  .footer-col ul li a:hover { color: var(--wheat); }
+  .footer-bottom {
+    display: flex; justify-content: space-between;
+    padding: 24px 0;
+    color: rgba(255,255,255,0.3);
+    font-size: 0.82rem;
+    position: relative; z-index: 1;
+  }
+
+  /* ─── MODAL ──────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(26,18,8,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 5000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transition: all 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; visibility: visible; }
+  .modal {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 480px; width: 90%;
+    transform: scale(0.92) translateY(20px);
+    transition: transform 0.3s;
+    box-shadow: 0 40px 100px rgba(0,0,0,0.3);
+    position: relative;
+  }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--earth); margin-bottom: 8px; }
+  .modal p { color: var(--text-light); font-size: 0.9rem; margin-bottom: 24px; font-weight: 300; }
+  .modal-form { display: flex; flex-direction: column; gap: 14px; }
+  .modal-btns { display: flex; gap: 12px; margin-top: 8px; }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--mist); border: none;
+    width: 32px; height: 32px; border-radius: 50%;
+    cursor: pointer; font-size: 0.9rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(74,140,63,0.15); }
+
+  /* ─── TOAST ─────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--earth);
+    color: var(--wheat);
+    padding: 16px 24px;
+    border-radius: 10px;
+    font-size: 0.9rem; font-weight: 600;
+    z-index: 9000;
+    opacity: 0; transform: translateY(20px);
+    transition: all 0.3s;
+    border-left: 3px solid var(--harvest);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--mist); }
+  ::-webkit-scrollbar-thumb { background: rgba(74,140,63,0.3); border-radius: 3px; }
+
+  @media(max-width:900px){
+    .services-grid, .products-grid { grid-template-columns: 1fr 1fr; }
+    .about-grid, .contact-wrap { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .hero-content { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .community-layout { grid-template-columns: 1fr; height: auto; }
+    .comm-sidebar { height: 280px; }
+    .field-content { grid-template-columns: 1fr; }
+    .field-stats-panel { display: none; }
+    .post-form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-circle">
+    <div class="loader-drone-inner">
+      <svg width="70" height="70" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="60" cy="60" rx="22" ry="14" fill="#c8860a" opacity="0.9"/>
+        <ellipse cx="60" cy="58" rx="18" ry="10" fill="#e8b84b"/>
+        <circle cx="60" cy="58" r="6" fill="#f5d176" opacity="0.8"/>
+        <circle cx="60" cy="58" r="3" fill="#fff"/>
+        <line x1="38" y1="60" x2="18" y2="45" stroke="#c8860a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="82" y1="60" x2="102" y2="45" stroke="#c8860a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="38" y1="60" x2="18" y2="75" stroke="#c8860a" stroke-width="4" stroke-linecap="round"/>
+        <line x1="82" y1="60" x2="102" y2="75" stroke="#c8860a" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="18" cy="45" r="8" fill="#3d2b0f"/>
+        <circle cx="102" cy="45" r="8" fill="#3d2b0f"/>
+        <circle cx="18" cy="75" r="8" fill="#3d2b0f"/>
+        <circle cx="102" cy="75" r="8" fill="#3d2b0f"/>
+        <ellipse cx="18" cy="45" rx="14" ry="3" fill="#e8b84b" opacity="0.7" transform="rotate(-20 18 45)"/>
+        <ellipse cx="102" cy="45" rx="14" ry="3" fill="#e8b84b" opacity="0.7" transform="rotate(20 102 45)"/>
+        <ellipse cx="18" cy="75" rx="14" ry="3" fill="#e8b84b" opacity="0.7" transform="rotate(20 18 75)"/>
+        <ellipse cx="102" cy="75" rx="14" ry="3" fill="#e8b84b" opacity="0.7" transform="rotate(-20 102 75)"/>
+        <line x1="48" y1="72" x2="44" y2="85" stroke="#c8860a" stroke-width="3"/>
+        <line x1="72" y1="72" x2="76" y2="85" stroke="#c8860a" stroke-width="3"/>
+        <line x1="40" y1="85" x2="80" y2="85" stroke="#e8b84b" stroke-width="3" stroke-linecap="round"/>
+        <rect x="55" y="84" width="10" height="6" rx="2" fill="#4a8c3f"/>
+        <circle cx="57" cy="92" r="2" fill="#6aab5e" opacity="0.8"/>
+        <circle cx="63" cy="92" r="2" fill="#6aab5e" opacity="0.8"/>
+      </svg>
+    </div>
+  </div>
+  <div class="loader-text">VV<em>DRONES</em></div>
+  <div class="loader-sub">Precision Agriculture Technology</div>
+  <div class="loader-seeds">
+    <div class="seed"></div><div class="seed"></div>
+    <div class="seed"></div><div class="seed"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="showPage('home')">
+    <div class="nav-logo-badge">🌾</div>
+    VV<em>DRONES</em>
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" id="nav-home" class="active">Home</a></li>
+    <li><a onclick="showPage('products')" id="nav-products">Products</a></li>
+    <li><a onclick="showPage('community')" id="nav-community">Community</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">About</a></li>
+    <li><a onclick="showPage('contact')" id="nav-contact" class="nav-cta">Contact Us</a></li>
+  </ul>
+</nav>
+
+<!-- ═══════════════════ HOME PAGE ═══════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" id="heroBg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-grain"></div>
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <div class="eyebrow-dot"></div>
+          Next-Gen Agriculture Technology
+        </div>
+        <h1>
+          <span class="block">Cultivating</span>
+          <span class="block accent">the Future</span>
+          <span class="block">From Above</span>
+        </h1>
+        <p class="hero-desc">From precision crop spraying to custom-built drones, VVDrones delivers cutting-edge aerial solutions that increase yield, reduce costs, and transform the way India farms.</p>
+        <div class="hero-btns">
+          <button class="btn-harvest" onclick="showPage('products')">Explore Drones</button>
+          <button class="btn-ghost" onclick="showPage('community')">Join Farmer Community</button>
+        </div>
+        <div class="hero-divider"></div>
+        <div class="hero-stats">
+          <div>
+            <div class="hstat-num">500+</div>
+            <div class="hstat-label">Acres Sprayed</div>
+          </div>
+          <div>
+            <div class="hstat-num">120+</div>
+            <div class="hstat-label">Happy Farmers</div>
+          </div>
+          <div>
+            <div class="hstat-num">15+</div>
+            <div class="hstat-label">Drone Models</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="field-card">
+          <div class="field-card-title">
+            <div class="live-dot"></div>
+            Mission Live – Nalgonda Field 3
+          </div>
+          <div class="drone-display">
+            <svg width="200" height="180" viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="200" cy="170" r="120" fill="rgba(232,184,75,0.04)"/>
+              <circle cx="200" cy="170" r="80" fill="rgba(74,140,63,0.06)"/>
+              <ellipse cx="200" cy="165" rx="55" ry="35" fill="#2d1f0a" opacity="0.95"/>
+              <ellipse cx="200" cy="160" rx="46" ry="26" fill="#3d2b0f"/>
+              <ellipse cx="200" cy="156" rx="30" ry="18" fill="#c8860a"/>
+              <circle cx="200" cy="178" r="16" fill="#1a1208"/>
+              <circle cx="200" cy="178" r="11" fill="#2d5a27"/>
+              <circle cx="200" cy="178" r="6" fill="#6aab5e"/>
+              <line x1="155" y1="165" x2="80" y2="105" stroke="#2d1f0a" stroke-width="6" stroke-linecap="round"/>
+              <line x1="245" y1="165" x2="320" y2="105" stroke="#2d1f0a" stroke-width="6" stroke-linecap="round"/>
+              <line x1="155" y1="165" x2="80" y2="235" stroke="#2d1f0a" stroke-width="6" stroke-linecap="round"/>
+              <line x1="245" y1="165" x2="320" y2="235" stroke="#2d1f0a" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="80" cy="105" r="18" fill="#3d2b0f"/>
+              <circle cx="320" cy="105" r="18" fill="#3d2b0f"/>
+              <circle cx="80" cy="235" r="18" fill="#3d2b0f"/>
+              <circle cx="320" cy="235" r="18" fill="#3d2b0f"/>
+              <ellipse cx="80" cy="105" rx="50" ry="7" fill="#e8b84b" opacity="0.6" transform="rotate(-15 80 105)"/>
+              <ellipse cx="80" cy="105" rx="50" ry="7" fill="#f5d176" opacity="0.35" transform="rotate(75 80 105)"/>
+              <ellipse cx="320" cy="105" rx="50" ry="7" fill="#e8b84b" opacity="0.6" transform="rotate(15 320 105)"/>
+              <ellipse cx="320" cy="105" rx="50" ry="7" fill="#f5d176" opacity="0.35" transform="rotate(105 320 105)"/>
+              <ellipse cx="80" cy="235" rx="50" ry="7" fill="#e8b84b" opacity="0.6" transform="rotate(15 80 235)"/>
+              <ellipse cx="80" cy="235" rx="50" ry="7" fill="#f5d176" opacity="0.35" transform="rotate(105 80 235)"/>
+              <ellipse cx="320" cy="235" rx="50" ry="7" fill="#e8b84b" opacity="0.6" transform="rotate(-15 320 235)"/>
+              <ellipse cx="320" cy="235" rx="50" ry="7" fill="#f5d176" opacity="0.35" transform="rotate(75 320 235)"/>
+              <line x1="170" y1="195" x2="162" y2="228" stroke="#2d1f0a" stroke-width="5" stroke-linecap="round"/>
+              <line x1="230" y1="195" x2="238" y2="228" stroke="#2d1f0a" stroke-width="5" stroke-linecap="round"/>
+              <line x1="150" y1="228" x2="250" y2="228" stroke="#e8b84b" stroke-width="5" stroke-linecap="round"/>
+              <rect x="165" y="226" width="70" height="10" rx="4" fill="#4a8c3f"/>
+              <circle cx="175" cy="242" r="4" fill="#6aab5e" opacity="0.9"/>
+              <circle cx="190" cy="242" r="4" fill="#6aab5e" opacity="0.8"/>
+              <circle cx="205" cy="242" r="4" fill="#6aab5e" opacity="0.9"/>
+              <circle cx="220" cy="242" r="4" fill="#6aab5e" opacity="0.8"/>
+              <circle cx="235" cy="242" r="4" fill="#6aab5e" opacity="0.9"/>
+              <circle cx="175" cy="258" r="2.5" fill="#6aab5e" opacity="0.5"/>
+              <circle cx="190" cy="268" r="2.5" fill="#6aab5e" opacity="0.4"/>
+              <circle cx="205" cy="262" r="2.5" fill="#6aab5e" opacity="0.5"/>
+              <circle cx="220" cy="272" r="2.5" fill="#6aab5e" opacity="0.35"/>
+              <circle cx="235" cy="255" r="2.5" fill="#6aab5e" opacity="0.45"/>
+              <circle cx="200" cy="145" r="55" fill="none" stroke="rgba(232,184,75,0.12)" stroke-width="1" stroke-dasharray="4 8"/>
+              <circle cx="200" cy="145" r="85" fill="none" stroke="rgba(232,184,75,0.06)" stroke-width="1" stroke-dasharray="4 12"/>
+            </svg>
+          </div>
+          <div class="field-stats">
+            <div class="fstat">
+              <div class="fstat-val">78%</div>
+              <div class="fstat-key">Coverage</div>
+            </div>
+            <div class="fstat">
+              <div class="fstat-val">14.2ac</div>
+              <div class="fstat-key">Remaining</div>
+            </div>
+            <div class="fstat">
+              <div class="fstat-val">8.3L</div>
+              <div class="fstat-key">Tank Level</div>
+            </div>
+            <div class="fstat">
+              <div class="fstat-val">6m/s</div>
+              <div class="fstat-key">Wind Speed</div>
+            </div>
+          </div>
+          <div class="spray-bar-wrap"><div class="spray-bar"></div></div>
+          <div class="spray-label"><span>Mission Progress</span><span>78%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue">
+      <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+        <rect x="1" y="1" width="14" height="22" rx="7" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="8" cy="7" r="2" fill="currentColor">
+          <animate attributeName="cy" values="7;14;7" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      Scroll
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-strip">
+    <div class="marquee-inner">
+      <span class="marquee-item">🌾 Paddy Spraying <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🚁 DGCA Certified <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🛸 Custom Drone Builds <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">📡 Aerial Survey & Mapping <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🌿 Precision Agriculture <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🎓 Pilot Training <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🔧 AMC & Repair <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">📊 NDVI Mapping <span class="marquee-sep">·</span></span>
+      <!-- Duplicate for seamless loop -->
+      <span class="marquee-item">🌾 Paddy Spraying <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🚁 DGCA Certified <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🛸 Custom Drone Builds <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">📡 Aerial Survey & Mapping <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🌿 Precision Agriculture <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🎓 Pilot Training <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">🔧 AMC & Repair <span class="marquee-sep">·</span></span>
+      <span class="marquee-item">📊 NDVI Mapping <span class="marquee-sep">·</span></span>
+    </div>
+  </div>
+
+  <!-- SERVICES -->
+  <div class="services-bg">
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-tag">What We Offer</div>
+        <h2 class="sec-title">Complete Drone Solutions<br>For Modern Farmers</h2>
+        <p class="sec-sub">From precision agriculture spraying to custom drone builds — we power the future of smart farming across Telangana and beyond.</p>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-icon">🌱</div>
+          <h3>Crop Spraying</h3>
+          <p>Professional-grade precision agriculture spraying services covering pesticides, fertilisers, fungicides and more across all crop types.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🚁</div>
+          <h3>Drone Sales</h3>
+          <p>Ready-to-fly agriculture and surveillance drones from leading manufacturers, with full warranty and after-sales support.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🔧</div>
+          <h3>Custom Builds</h3>
+          <p>Need something unique? We design and build custom drones tailored to your specific payload, range, and application needs.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">📡</div>
+          <h3>Surveying & Mapping</h3>
+          <p>High-resolution aerial surveys, NDVI mapping, and land assessment services for precision farm management.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🎓</div>
+          <h3>Pilot Training</h3>
+          <p>DGCA-compliant drone pilot certification programmes for beginners and advanced operators across all experience levels.</p>
+        </div>
+        <div class="service-card">
+          <div class="service-icon">🛠️</div>
+          <h3>Maintenance & Repair</h3>
+          <p>AMC packages, on-site repair services, and genuine spare parts to keep your fleet flying all season long.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIELD SECTION (Why VVDrones) -->
+  <div class="field-section">
+    <div class="field-bg"></div>
+    <div class="field-overlay"></div>
+    <div class="field-content">
+      <div class="field-text">
+        <div class="sec-tag">Why Choose Us</div>
+        <h2 class="sec-title" style="text-align:left">Built for Indian Fields, Designed for Indian Farmers</h2>
+        <div class="field-feature">
+          <div class="ff-num">01</div>
+          <div>
+            <h4>DGCA Certified Operations</h4>
+            <p>All our pilots hold valid DGCA remote pilot licences and operate under full regulatory compliance.</p>
+          </div>
+        </div>
+        <div class="field-feature">
+          <div class="ff-num">02</div>
+          <div>
+            <h4>Industry-Leading Spray Technology</h4>
+            <p>Electrostatic atomisation ensures uniform, fine droplets that adhere to leaves and reduce chemical waste by 30%.</p>
+          </div>
+        </div>
+        <div class="field-feature">
+          <div class="ff-num">03</div>
+          <div>
+            <h4>24/7 Farmer Support</h4>
+            <p>Our agronomy team and technical support are available around the clock during crop seasons.</p>
+          </div>
+        </div>
+        <div class="field-feature">
+          <div class="ff-num">04</div>
+          <div>
+            <h4>Transparent Pay-Per-Acre Pricing</h4>
+            <p>No hidden fees. Bulk season packages available for large farms with dedicated account management.</p>
+          </div>
+        </div>
+      </div>
+      <div class="field-stats-panel">
+        <div class="fpanel-title">Performance Benchmarks</div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">Spray Accuracy</span>
+          <span class="fpanel-stat-val"><em>98</em>%</span>
+        </div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">vs Manual Coverage Speed</span>
+          <span class="fpanel-stat-val"><em>40</em>× Faster</span>
+        </div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">Chemical Saving</span>
+          <span class="fpanel-stat-val"><em>30</em>% Less</span>
+        </div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">Acres Per Day (X20 Pro)</span>
+          <span class="fpanel-stat-val">200+ ac</span>
+        </div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">Certified Pilots Network</span>
+          <span class="fpanel-stat-val">50+ Pilots</span>
+        </div>
+        <div class="fpanel-stat">
+          <span class="fpanel-stat-label">Districts Covered</span>
+          <span class="fpanel-stat-val">18 Districts</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA BANNER -->
+  <div class="cta-banner">
+    <div class="cta-banner-bg"></div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <div class="sec-tag">Ready to Scale?</div>
+      <h2 class="cta-title">Start Your Precision Farming Journey Today</h2>
+      <p class="cta-sub">Book a free demo spray session on your farm and see the VVDrones difference — covering more acres in less time with less input.</p>
+      <button class="btn-harvest" onclick="showPage('contact')" style="font-size:1rem;padding:16px 44px">Book Free Demo 🌾</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>VV<em>DRONES</em></h3>
+        <p>Transforming Indian agriculture with intelligent drone technology. Trusted by farmers across Telangana, AP, and beyond.</p>
+        <div class="social-links">
+          <div class="social-btn">📘</div>
+          <div class="social-btn">📸</div>
+          <div class="social-btn">🐦</div>
+          <div class="social-btn">▶️</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Services</h4>
+        <ul>
+          <li><a>Crop Spraying</a></li>
+          <li><a>Drone Sales</a></li>
+          <li><a>Custom Builds</a></li>
+          <li><a>Aerial Surveys</a></li>
+          <li><a>Pilot Training</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a onclick="showPage('about')">About Us</a></li>
+          <li><a onclick="showPage('community')">Community</a></li>
+          <li><a>Careers</a></li>
+          <li><a>Blog</a></li>
+          <li><a onclick="showPage('contact')">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Support</h4>
+        <ul>
+          <li><a>FAQs</a></li>
+          <li><a>Warranty</a></li>
+          <li><a>Spare Parts</a></li>
+          <li><a>DGCA Docs</a></li>
+          <li><a>Privacy Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 VVDrones. All rights reserved.</span>
+      <span>Hyderabad, Telangana · support@vvdrones.in</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════ PRODUCTS PAGE ═══════════════════ -->
+<div id="page-products" class="page">
+  <div class="products-hero">
+    <div class="products-hero-bg"></div>
+    <div class="products-hero-overlay"></div>
+    <div class="sec-tag" style="background:rgba(232,184,75,0.15);border-color:rgba(232,184,75,0.3);color:var(--wheat)">Our Range</div>
+    <h1>Agricultural Drones &amp; Solutions</h1>
+    <p>Browse our range of agriculture drones, accessories, and custom solutions — built for Indian fields.</p>
+  </div>
+  <div class="products-filters">
+    <button class="filter-btn active" onclick="filterProducts('all',this)">All Products</button>
+    <button class="filter-btn" onclick="filterProducts('spray',this)">Sprayer Drones</button>
+    <button class="filter-btn" onclick="filterProducts('survey',this)">Survey Drones</button>
+    <button class="filter-btn" onclick="filterProducts('custom',this)">Custom Build</button>
+    <button class="filter-btn" onclick="filterProducts('accessory',this)">Accessories</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+  <footer style="background:var(--earth);color:rgba(255,255,255,0.35);padding:28px 5%;text-align:center;font-size:0.82rem">
+    © 2025 VVDrones — Hyderabad, Telangana
+  </footer>
+</div>
+
+<!-- ═══════════════════ COMMUNITY PAGE ═══════════════════ -->
+<div id="page-community" class="page">
+  <div class="community-hero">
+    <div class="community-hero-bg"></div>
+    <div class="community-hero-overlay"></div>
+    <div class="sec-tag" style="background:rgba(232,184,75,0.15);border-color:rgba(232,184,75,0.3);color:var(--wheat);margin-bottom:16px">Community Hub</div>
+    <h1>Farmer & Pilot Network</h1>
+    <p>Farmers post spraying requirements. Certified drone pilots respond directly. Simple, fast, and connected.</p>
+  </div>
+  <div class="community-tabs">
+    <button class="comm-tab active" onclick="switchCommTab('feed',this)">📢 Live Feed</button>
+    <button class="comm-tab" onclick="switchCommTab('requirements',this)">🌾 Requirements Board</button>
+    <button class="comm-tab" onclick="switchCommTab('pilots',this)">🛸 Certified Pilots</button>
+  </div>
+
+  <!-- FEED -->
+  <div id="commTab-feed" class="community-layout">
+    <div class="comm-sidebar">
+      <div class="sidebar-search">
+        <input type="text" placeholder="🔍 Search requirements..." oninput="filterReqs(this.value)"/>
+      </div>
+      <div class="req-list" id="reqList"></div>
+    </div>
+    <div class="comm-main">
+      <div class="post-area">
+        <h3>Post a Requirement or Update</h3>
+        <div class="post-form">
+          <div class="post-form-row">
+            <input class="form-input" id="postName" placeholder="Your Name" />
+            <select class="form-select" id="postRole">
+              <option value="farmer">🌾 I'm a Farmer</option>
+              <option value="pilot">🛸 I'm a Drone Pilot</option>
+            </select>
+            <select class="form-select" id="postType">
+              <option value="spray">Spraying Requirement</option>
+              <option value="purchase">Looking to Buy</option>
+              <option value="help">Need Help / Advice</option>
+              <option value="offer">Offering Services</option>
+            </select>
+          </div>
+          <input class="form-input" id="postTitle" placeholder="Title (e.g., Need paddy spraying – 10 acres, Nalgonda)" />
+          <div class="post-form-row" style="grid-template-columns:1fr 1fr">
+            <input class="form-input" id="postLocation" placeholder="📍 Location / Village / District" />
+            <input class="form-input" id="postAcres" placeholder="🌾 Acres (if applicable)" />
+          </div>
+          <textarea class="form-textarea" id="postBody" placeholder="Add details — crop type, urgency, budget, contact preference..."></textarea>
+          <button class="post-btn" onclick="submitPost()">Post to Community 🌾</button>
+        </div>
+      </div>
+      <div class="feed-area" id="feedArea"></div>
+    </div>
+  </div>
+
+  <!-- REQUIREMENTS TAB -->
+  <div id="commTab-requirements" style="display:none;padding:40px 5%;max-width:1200px;margin:0 auto;background:var(--cream)">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px" id="reqBoard"></div>
+  </div>
+
+  <!-- PILOTS TAB -->
+  <div id="commTab-pilots" style="display:none;padding:40px 5%;max-width:1200px;margin:0 auto;background:var(--cream)">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px" id="pilotsList"></div>
+  </div>
+
+  <footer style="background:var(--earth);color:rgba(255,255,255,0.35);padding:28px 5%;text-align:center;font-size:0.82rem">
+    © 2025 VVDrones Community — Empowering Indian Agriculture
+  </footer>
+</div>
+
+<!-- ═══════════════════ ABOUT PAGE ═══════════════════ -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div class="about-hero-bg"></div>
+    <div class="about-hero-overlay"></div>
+    <div class="sec-tag" style="background:rgba(232,184,75,0.15);border-color:rgba(232,184,75,0.3);color:var(--wheat);margin-bottom:16px">Our Story</div>
+    <h1>About VVDrones</h1>
+    <p>A team of engineers, agronomists, and pilots on a mission to make precision agriculture accessible to every Indian farmer.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <h2>Rooted in the Fields We Serve</h2>
+      <p>Founded in Hyderabad, VVDrones started with a simple observation — India's farmers work incredibly hard but lack access to modern tools that could dramatically improve their yield and reduce their costs.</p>
+      <p>Our founders, with backgrounds in aerospace engineering and agronomy, began designing drones specifically for Indian field conditions: variable terrain, dusty environments, humid climates, and the unique crop patterns of Telangana and Andhra Pradesh.</p>
+      <p>Today, we've grown into a full-stack drone company offering everything from spraying services and drone sales to DGCA pilot training and custom drone manufacturing — a complete ecosystem built for Indian agriculture.</p>
+    </div>
+    <div class="about-img"></div>
+  </div>
+
+  <div class="team-section">
+    <div style="text-align:center;max-width:1200px;margin:0 auto">
+      <div class="sec-tag">Our People</div>
+      <h2 class="sec-title">The Team Behind VVDrones</h2>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar">V</div>
+        <h3>Venkat Reddy</h3>
+        <div class="team-role">Co-Founder & CEO</div>
+        <p class="team-bio">Aerospace engineer with 12 years in UAV systems. Visionary behind VVDrones' product roadmap.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--harvest),var(--wheat));color:var(--earth)">P</div>
+        <h3>Priya Sharma</h3>
+        <div class="team-role">Chief Agronomist</div>
+        <p class="team-bio">PhD in Crop Science, IIT Hyderabad. Designs precision spray protocols for 40+ crop varieties.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--soil),var(--bark))">R</div>
+        <h3>Ravi Kumar</h3>
+        <div class="team-role">Head of Operations</div>
+        <p class="team-bio">Manages our 50+ pilot network across 18 districts of Telangana and Andhra Pradesh.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:linear-gradient(135deg,var(--drone-blue),#2a5a8c)">A</div>
+        <h3>Anjali Verma</h3>
+        <div class="team-role">Lead Hardware Engineer</div>
+        <p class="team-bio">Former DRDO scientist. Leads our custom drone design and manufacturing division.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer style="background:var(--earth);color:rgba(255,255,255,0.35);padding:28px 5%;text-align:center;font-size:0.82rem">
+    © 2025 VVDrones — Made with ❤️ for Indian Farmers
+  </footer>
+</div>
+
+<!-- ═══════════════════ CONTACT PAGE ═══════════════════ -->
+<div id="page-contact" class="page contact-page">
+  <div class="contact-hero">
+    <div class="contact-hero-bg"></div>
+    <div class="contact-hero-overlay"></div>
+    <div class="sec-tag" style="background:rgba(232,184,75,0.15);border-color:rgba(232,184,75,0.3);color:var(--wheat);margin-bottom:16px">Get In Touch</div>
+    <h1>Contact VVDrones</h1>
+    <p>Book a demo, enquire about a drone, or just say hello — we're here for you.</p>
+  </div>
+  <div class="contact-wrap">
+    <div class="contact-info">
+      <h2>Let's Talk Agriculture</h2>
+      <div class="contact-item">
+        <div class="contact-icon">📍</div>
+        <div><h4>Office</h4><p>Plot 42, Jubilee Hills,<br>Hyderabad, Telangana 500033</p></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📞</div>
+        <div><h4>Phone</h4><p>+91 98765 43210<br>+91 40 1234 5678 (Office)</p></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">📧</div>
+        <div><h4>Email</h4><p>info@vvdrones.in<br>support@vvdrones.in</p></div>
+      </div>
+      <div class="contact-item">
+        <div class="contact-icon">🌾</div>
+        <div><h4>Working Hours</h4><p>Mon–Sat: 9 AM – 6 PM<br>Emergency support: 24/7 during Kharif & Rabi seasons</p></div>
+      </div>
+    </div>
+    <div class="contact-form">
+      <h2>Send Us a Message</h2>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="cName" placeholder="e.g. Ramaiah Goud"/>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" id="cPhone" placeholder="+91 XXXXX XXXXX"/>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cEmail" placeholder="you@example.com"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>I'm Interested In</label>
+        <select id="cInterest">
+          <option>Crop Spraying Services</option>
+          <option>Buying a Drone</option>
+          <option>Custom Drone Build</option>
+          <option>Pilot Training</option>
+          <option>Partnership / Dealership</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Location / District</label>
+        <input type="text" id="cLocation" placeholder="e.g. Nalgonda, Telangana"/>
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea id="cMessage" placeholder="Tell us about your farm size, crop type, or any specific requirements..."></textarea>
+      </div>
+      <button class="submit-btn" onclick="submitContact()">Send Message 🌾</button>
+    </div>
+  </div>
+  <footer style="background:var(--earth);color:rgba(255,255,255,0.35);padding:28px 5%;text-align:center;font-size:0.82rem">
+    © 2025 VVDrones — Made with ❤️ for Indian Farmers
+  </footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="pilotModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>Connect with Pilot</h2>
+    <p id="modalDesc">Send a request to connect and arrange a spraying session.</p>
+    <div class="modal-form">
+      <input class="form-input" id="modalName" placeholder="Your Name"/>
+      <input class="form-input" id="modalPhone" placeholder="Your Phone Number"/>
+      <textarea class="form-textarea" id="modalMsg" placeholder="Crop type, acres, location, preferred date..." style="min-height:80px"></textarea>
+      <div class="modal-btns">
+        <button class="btn-harvest" onclick="sendPilotRequest()" style="flex:1;padding:13px;border-radius:8px">Send Request</button>
+        <button onclick="closeModal()" style="flex:1;padding:13px;border-radius:8px;border:1.5px solid rgba(0,0,0,0.15);background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;color:var(--text-mid)">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── NAV ──────────────────────────────────────────────────
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ─── LOADER ───────────────────────────────────────────────
+window.addEventListener('load', () => {
+  // Animate hero bg
+  setTimeout(() => { document.getElementById('heroBg').classList.add('loaded'); }, 100);
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2600);
+});
+
+// ─── PRODUCTS ─────────────────────────────────────────────
+const products = [
+  { id:1, cat:'spray', name:'VV AgroSpray X10', tag:'Agriculture Sprayer', price:'₹3,20,000', desc:'10L tank, 10-acre/hour coverage, IP67 waterproof, 25 min flight time. Ideal for paddy and sugarcane.', icon:'🛸', badge:'BESTSELLER', badgeClass:'gold' },
+  { id:2, cat:'spray', name:'VV AgroSpray X20 Pro', tag:'Agriculture Sprayer', price:'₹5,80,000', desc:'20L tank, RTK precision, 22-acre/hour, autonomous waypoint spraying. For large farms.', icon:'🚁', badge:'PRO', badgeClass:'' },
+  { id:3, cat:'survey', name:'VV Scout S1', tag:'Survey & Mapping', price:'₹1,85,000', desc:'4K camera, NDVI sensor, 45 min flight, autonomous mapping. Perfect for crop health assessment.', icon:'📡', badge:null, badgeClass:'' },
+  { id:4, cat:'survey', name:'VV Scout Pro Lidar', tag:'LiDAR Survey', price:'₹8,90,000', desc:'LiDAR + RGB payload, 1cm accuracy, covers 200 acres/day. Professional grade mapping.', icon:'🔭', badge:'ENTERPRISE', badgeClass:'' },
+  { id:5, cat:'custom', name:'Custom Agricultural Drone', tag:'Custom Build', price:'Get Quote', desc:'Tell us your payload, range, and application. Our engineers build exactly what you need.', icon:'🔧', badge:'CUSTOM', badgeClass:'' },
+  { id:6, cat:'spray', name:'VV Mini Spray M5', tag:'Small Farm Sprayer', price:'₹1,45,000', desc:'5L tank, compact design, 8-acre/hour. Entry-level professional sprayer for small farmers.', icon:'🌿', badge:'NEW', badgeClass:'gold' },
+  { id:7, cat:'accessory', name:'AgroSpray Replacement Tank', tag:'Accessory', price:'₹8,500', desc:'OEM 10L tank compatible with X10 and X10 Pro. Includes nozzle assembly.', icon:'🧴', badge:null, badgeClass:'' },
+  { id:8, cat:'accessory', name:'Smart Battery Pack 12S', tag:'Accessory', price:'₹22,000', desc:'22,000mAh LiPo, 2x fast charger compatible, 500 cycle life. Fits all VV spray drones.', icon:'🔋', badge:null, badgeClass:'' },
+  { id:9, cat:'accessory', name:'DGCA Training Package', tag:'Training', price:'₹45,000', desc:'Full DGCA remote pilot certification course with hands-on training on real equipment.', icon:'🎓', badge:'CERTIFIED', badgeClass:'' },
+];
+
+function renderProducts(data) {
+  document.getElementById('productsGrid').innerHTML = data.map(p => `
+    <div class="product-card">
+      <div class="product-img">
+        <span style="font-size:4rem;position:relative;z-index:1;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.15))">${p.icon}</span>
+        ${p.badge ? `<div class="product-badge ${p.badgeClass}">${p.badge}</div>` : ''}
+      </div>
+      <div class="product-info">
+        <div class="product-tag">${p.tag}</div>
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="product-footer">
+          <div class="product-price">${p.price}${p.price!='Get Quote'?'<span> incl GST</span>':''}</div>
+          <button class="btn-buy" onclick="buyProduct('${p.name}')">${p.price=='Get Quote'?'Get Quote':'Enquire Now'}</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderProducts(products);
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts(cat === 'all' ? products : products.filter(p => p.cat === cat));
+}
+
+function buyProduct(name) {
+  showToast(`📩 Enquiry for "${name}" sent! We'll call you shortly.`);
+}
+
+// ─── COMMUNITY DATA ───────────────────────────────────────
+let posts = [
+  { id:1, name:'Raju Farmer', role:'farmer', type:'spray', title:'Need paddy spraying – 15 acres – Nalgonda', location:'Nalgonda, Telangana', acres:'15', body:'Looking for an agri drone pilot to spray my paddy fields with fungicide. Crop is 45 days old. Need it done before this weekend. Happy to pay per acre.', tags:['Paddy','Fungicide','Urgent'], time:'2 hours ago', contact:'98765 43210'},
+  { id:2, name:'Pilot Suresh', role:'pilot', type:'offer', title:'Available for spraying – Khammam & surrounds', location:'Khammam, Telangana', acres:'', body:'DGCA certified pilot with VV X20 Pro drone. Can cover up to 25 acres per day. Pesticide, fertiliser, and micro-nutrient spraying. Competitive rates.', tags:['Available','Khammam','DGCA Certified'], time:'5 hours ago', contact:'87654 32109'},
+  { id:3, name:'Lakshmi Devi', role:'farmer', type:'spray', title:'Cotton crop spraying needed – Warangal', location:'Warangal, Telangana', acres:'8', body:'My 8-acre cotton field needs herbicide application urgently. Weeds are affecting the crop. Looking for a reliable pilot with good equipment.', tags:['Cotton','Herbicide','Warangal'], time:'1 day ago', contact:'76543 21098'},
+  { id:4, name:'Rajesh Goud', role:'farmer', type:'purchase', title:'Want to buy entry-level spray drone – budget ₹1.5L', location:'Medak, Telangana', acres:'', body:'I have 12 acres and want to buy my own sprayer drone. Budget is around ₹1.2–1.5 lakhs. Any recommendations? Happy to get a demo.', tags:['Buying','Budget-friendly','Demo needed'], time:'2 days ago', contact:'65432 10987'},
+];
+
+function initCommunity() {
+  renderFeed(); renderSidebar(); renderReqBoard(); renderPilots();
+}
+
+function renderFeed() {
+  document.getElementById('feedArea').innerHTML = posts.map(p => `
+    <div class="feed-post">
+      <div class="post-head">
+        <div class="post-author">
+          <div class="author-avatar">${p.name[0]}</div>
+          <div>
+            <div class="author-name">${p.name}</div>
+            <div class="author-role">${p.role==='farmer'?'🌾 Farmer':'🛸 Drone Pilot'} · ${p.location}</div>
+          </div>
+        </div>
+        <div class="post-time">${p.time}</div>
+      </div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-body">${p.body}${p.acres?`<br><br>📐 <strong>Area:</strong> ${p.acres} acres`:''}</div>
+      <div class="post-tags">${p.tags.map(t=>`<span class="post-tag">#${t}</span>`).join('')}</div>
+      <div class="post-actions">
+        ${p.role==='farmer'
+          ?`<button class="action-btn contact-pilot" onclick="openPilotModal('${p.name}','${p.title}')">📞 Contact Farmer</button>`
+          :`<button class="action-btn contact-pilot" onclick="openPilotModal('${p.name}','${p.title}')">📞 Contact Pilot</button>`}
+        <button class="action-btn" onclick="showToast('💬 Reply feature coming soon!')">💬 Reply</button>
+        <button class="action-btn" onclick="showToast('❤️ Liked!')">❤️ Like</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSidebar() {
+  const items = posts.filter(p=>p.type==='spray'||p.type==='offer');
+  document.getElementById('reqList').innerHTML = items.map(p=>`
+    <div class="req-card">
+      <div class="req-card-head">
+        <h4>${p.title}</h4>
+        <span class="req-type ${p.type==='spray'?'spray':p.type==='offer'?'offer':'help'}">${p.type==='spray'?'Spray':p.type==='offer'?'Offer':'Other'}</span>
+      </div>
+      <div class="req-meta">
+        <span>📍 ${p.location}</span>
+        ${p.acres?`<span>🌾 ${p.acres} ac</span>`:''}
+        <span>🕐 ${p.time}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterReqs(q) {
+  const filtered = posts.filter(p=>p.title.toLowerCase().includes(q.toLowerCase())||p.location.toLowerCase().includes(q.toLowerCase()));
+  document.getElementById('reqList').innerHTML = filtered.map(p=>`
+    <div class="req-card">
+      <div class="req-card-head"><h4>${p.title}</h4><span class="req-type spray">Spray</span></div>
+      <div class="req-meta"><span>📍 ${p.location}</span>${p.acres?`<span>🌾 ${p.acres} ac</span>`:''}</div>
+    </div>
+  `).join('');
+}
+
+function renderReqBoard() {
+  const board = posts.filter(p=>p.type==='spray'||p.type==='purchase'||p.type==='help');
+  document.getElementById('reqBoard').innerHTML = board.map(p=>`
+    <div class="feed-post" style="margin-bottom:0">
+      <div class="post-head" style="margin-bottom:12px">
+        <div class="post-author">
+          <div class="author-avatar">${p.name[0]}</div>
+          <div><div class="author-name">${p.name}</div><div class="author-role">${p.location}</div></div>
+        </div>
+        <span class="req-type ${p.type}">${p.type}</span>
+      </div>
+      <div class="post-title" style="font-size:0.92rem">${p.title}</div>
+      <div class="post-body" style="font-size:0.85rem;margin-bottom:12px">${p.body.substring(0,100)}…</div>
+      <button class="action-btn contact-pilot" onclick="openPilotModal('${p.name}','${p.title}')" style="font-size:0.8rem">📞 Respond</button>
+    </div>
+  `).join('');
+}
+
+const pilots = [
+  { name:'Suresh Yadav', location:'Khammam', certified:true, rating:'4.9', missions:87, crops:'Rice, Cotton, Maize', drone:'VV X20 Pro', phone:'87654 32109' },
+  { name:'Anil Kumar', location:'Warangal', certified:true, rating:'4.8', missions:54, crops:'Cotton, Chilli, Turmeric', drone:'VV X10', phone:'76543 21098' },
+  { name:'Meena Reddy', location:'Nalgonda', certified:true, rating:'5.0', missions:112, crops:'Paddy, Groundnut', drone:'VV X20 Pro', phone:'65432 10987' },
+  { name:'Venkat Rao', location:'Karimnagar', certified:true, rating:'4.7', missions:33, crops:'Paddy, Soybean', drone:'VV Mini M5', phone:'54321 09876' },
+  { name:'Ramesh Goud', location:'Adilabad', certified:false, rating:'4.5', missions:18, crops:'Cotton, Maize', drone:'VV X10', phone:'43210 98765' },
+  { name:'Sai Kiran', location:'Medak', certified:true, rating:'4.9', missions:65, crops:'Paddy, Vegetables', drone:'VV X20 Pro', phone:'32109 87654' },
+];
+
+function renderPilots() {
+  document.getElementById('pilotsList').innerHTML = pilots.map(p=>`
+    <div class="service-card" style="text-align:center">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--leaf),var(--sprout));display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.8rem;color:white;font-weight:700">${p.name[0]}</div>
+      <h3 style="font-family:'Playfair Display',serif;font-size:1rem;color:var(--earth);margin-bottom:4px">${p.name}</h3>
+      <div style="font-size:0.78rem;color:var(--sprout);font-weight:700;margin-bottom:4px">${p.certified?'✅ DGCA Certified':'🔄 Certification Pending'}</div>
+      <div style="font-size:0.78rem;color:var(--text-light);margin-bottom:10px">📍 ${p.location} · ⭐ ${p.rating} · ${p.missions} missions</div>
+      <div style="font-size:0.78rem;color:var(--text-light);margin-bottom:4px">🌾 ${p.crops}</div>
+      <div style="font-size:0.78rem;color:var(--text-light);margin-bottom:18px">🚁 ${p.drone}</div>
+      <button class="action-btn contact-pilot" style="width:100%;justify-content:center" onclick="openPilotModal('${p.name}','pilot')">📞 Contact Pilot</button>
+    </div>
+  `).join('');
+}
+
+function switchCommTab(tab, btn) {
+  document.querySelectorAll('.comm-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('commTab-feed').style.display = tab==='feed'?'grid':'none';
+  document.getElementById('commTab-requirements').style.display = tab==='requirements'?'block':'none';
+  document.getElementById('commTab-pilots').style.display = tab==='pilots'?'block':'none';
+}
+
+function submitPost() {
+  const name = document.getElementById('postName').value.trim();
+  const role = document.getElementById('postRole').value;
+  const type = document.getElementById('postType').value;
+  const title = document.getElementById('postTitle').value.trim();
+  const location = document.getElementById('postLocation').value.trim();
+  const acres = document.getElementById('postAcres').value.trim();
+  const body = document.getElementById('postBody').value.trim();
+  if (!name || !title || !body) { showToast('⚠️ Please fill Name, Title, and Details'); return; }
+  posts.unshift({ id: Date.now(), name, role, type, title, location: location||'India', acres, body, tags:[type, location||'Community'], time:'Just now', contact:'' });
+  renderFeed(); renderSidebar(); renderReqBoard();
+  document.getElementById('postName').value='';
+  document.getElementById('postTitle').value='';
+  document.getElementById('postLocation').value='';
+  document.getElementById('postAcres').value='';
+  document.getElementById('postBody').value='';
+  showToast('✅ Your post is live in the community!');
+}
+
+let currentPilotName = '';
+function openPilotModal(name, context) {
+  currentPilotName = name;
+  document.getElementById('modalDesc').textContent = `Send a request to connect with ${name}.`;
+  document.getElementById('pilotModal').classList.add('open');
+}
+function closeModal() { document.getElementById('pilotModal').classList.remove('open'); }
+function sendPilotRequest() {
+  const n = document.getElementById('modalName').value.trim();
+  const ph = document.getElementById('modalPhone').value.trim();
+  if (!n || !ph) { showToast('⚠️ Please enter your name and phone'); return; }
+  closeModal();
+  showToast(`✅ Request sent to ${currentPilotName}! They'll contact you soon.`);
+  document.getElementById('modalName').value='';
+  document.getElementById('modalPhone').value='';
+  document.getElementById('modalMsg').value='';
+}
+
+function submitContact() {
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  if (!name || !phone) { showToast('⚠️ Please fill in at least Name and Phone'); return; }
+  showToast(`✅ Thanks ${name}! We'll call you within 24 hours.`);
+  ['cName','cPhone','cEmail','cLocation','cMessage'].forEach(id=>document.getElementById(id).value='');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+initCommunity();
+document.getElementById('pilotModal').addEventListener('click', e => {
+  if (e.target===document.getElementById('pilotModal')) closeModal();
+});
+</script>
+</body>
+</html>
